@@ -1,545 +1,332 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>Budget</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-soft: #eef2ff;
-      --primary-border: #c7d2fe;
-      --header-bg: #1e293b;
-      --header-sub: #0f172a;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #ef4444;
-      --danger-soft: #fef2f2;
-      --radius: 16px;
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #000000;
+      color: #f5f5f5;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-    header {
-      background: var(--header-bg);
-      color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 16px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .brand {
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.4);
-    }
-    .pill-actions { display: flex; gap: 8px; align-items: center; }
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: #f8fafc;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .status-badge:hover { background: rgba(255,255,255,0.18); }
-
-    nav.top-menu {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--header-sub);
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 4px 8px 0;
-      gap: 4px;
-    }
-    nav.top-menu button {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      padding: 11px 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      border-radius: 8px 8px 0 0;
-      transition: all 0.15s;
-    }
-    nav.top-menu button.active {
-      color: #fff;
-      border-bottom-color: #818cf8;
-      background: rgba(255,255,255,0.06);
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    h2 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 680px) {
-      .form-grid { grid-template-columns: repeat(2, 1fr); }
-      .span-2 { grid-column: span 2; }
-    }
-
-    .field { display: flex; flex-direction: column; gap: 6px; position: relative; }
-    label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.98rem;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
-
-    .combo-wrap { position: relative; display: flex; gap: 8px; }
-    .combo-input-box { position: relative; flex: 1; }
-    .combo-hint {
-      font-size: 0.78rem;
-      color: var(--primary);
-      font-weight: 600;
-      min-height: 16px;
-      padding-left: 2px;
-      cursor: pointer;
-    }
     .combo-dropdown {
       position: absolute;
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      background: #fff;
-      border: 1.5px solid var(--primary-border);
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
-      max-height: 210px;
+      background: #171717;
+      border: 1px solid #404040;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75);
+      max-height: 220px;
       overflow-y: auto;
-      z-index: 150;
+      z-index: 60;
       display: none;
     }
-    .combo-dropdown.open { display: block; }
+    .combo-dropdown.open {
+      display: block;
+    }
     .combo-option {
-      padding: 10px 13px;
-      font-size: 0.95rem;
+      padding: 11px 14px;
+      font-size: 0.9rem;
       cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #262626;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      color: #e5e5e5;
     }
-    .combo-option:last-child { border-bottom: none; }
-    .combo-option:hover, .combo-option.highlighted {
-      background: var(--primary-soft);
-      color: var(--primary);
+    .combo-option:last-child {
+      border-bottom: none;
+    }
+    .combo-option:hover,
+    .combo-option.highlighted {
+      background: rgba(249, 115, 22, 0.16);
+      color: #fb923c;
       font-weight: 600;
     }
-    .combo-badge {
-      font-size: 0.7rem;
-      background: var(--primary);
-      color: #fff;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .btn-mini {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1.5px solid var(--primary-border);
-      border-radius: 11px;
-      padding: 0 14px;
-      font-weight: 800;
-      font-size: 1.2rem;
-      cursor: pointer;
-      height: 44px;
-      transition: all 0.15s;
-    }
-    .btn-mini:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 11px;
-      padding: 13px 18px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
-      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
-      transition: background 0.15s;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-      border: none;
-      border-radius: 11px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 11px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .year-block {
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--card);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-    .year-header {
-      width: 100%;
-      background: #fff;
-      border: none;
-      padding: 15px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .year-header:hover { background: #f8fafc; }
-    .count-pill {
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .month-list { border-top: 1px solid var(--border); background: #f8fafc; }
-    .month-block { border-bottom: 1px solid var(--border); background: #fff; }
-    .month-block:last-child { border-bottom: none; }
-    .month-header {
-      width: 100%;
-      background: #fff;
-      border: none;
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .month-header.open {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .table-wrap { overflow-x: auto; border-top: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.clickable:hover { background: #f8fafc; cursor: pointer; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: var(--radius);
-      padding: 22px;
-      width: 100%;
-      max-width: 440px;
-      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
-    }
-
-    .hidden { display: none !important; }
-    .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; padding: 11px 20px; border-radius: 999px;
-      font-size: 0.9rem; font-weight: 600; z-index: 300; opacity: 0; transition: opacity 0.2s; pointer-events: none;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="header-top">
-      <div class="brand">
-        <span class="brand-icon">B</span>
-        <span>Budget</span>
-      </div>
-      <div class="pill-actions">
-        <span id="syncBtn" class="status-badge" onclick="syncAll()">↻ Sync</span>
-        <span class="status-badge" onclick="openSettings()">⚙ Firebase</span>
-      </div>
-    </div>
-    <nav class="top-menu">
-      <button id="tab-new" class="active" onclick="switchTab('new')">Neue Buchung</button>
-      <button id="tab-edit" onclick="switchTab('edit')">Bearbeiten</button>
-      <button id="tab-book" onclick="switchTab('book')">Haushaltsbuch</button>
-    </nav>
-  </header>
+<body class="bg-black text-neutral-100 antialiased selection:bg-orange-500/30 min-h-screen flex flex-col">
 
-  <main>
-    <!-- VIEW 1: NEUE BUCHUNG -->
-    <section id="view-new" class="card">
-      <h2>Neue Buchung erfassen</h2>
-      <form id="newForm" class="form-grid" onsubmit="handleCreateBooking(event)" autocomplete="off">
-        <div class="field">
-          <label for="newDatum">Datum</label>
-          <input type="date" id="newDatum" required />
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+  <div class="flex-1 flex flex-col max-w-lg w-full mx-auto pb-12 bg-black">
+    <!-- Header im Packlisten-Stil -->
+    <header class="bg-neutral-950 text-white pt-8 pb-5 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 sticky top-0 z-30">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-orange-400 text-xs font-semibold uppercase tracking-wider mb-0.5">Finanzen &amp; Firebase Sync</p>
+          <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2.5 text-white">
+            <span class="w-7 h-7 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 text-sm font-bold">B</span>
+            Budget
+          </h1>
         </div>
+        <div class="flex items-center gap-2">
+          <button id="sync-now-btn" onclick="syncAll()" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Synchronisieren">
+            <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+          </button>
+          <button onclick="openSettingsModal()" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Firebase Einstellungen">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
 
-        <div class="field">
-          <label for="newSparteInput">Sparte</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="newSparteInput" placeholder="Tippen zum Suchen..." required />
+      <!-- Statusleiste -->
+      <div class="mt-3 flex items-center justify-between text-[11px] bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-xl text-neutral-300">
+        <span class="flex items-center gap-1.5 truncate">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+          <span id="cloud-status-text" class="truncate">Bereit</span>
+        </span>
+        <button onclick="openSettingsModal()" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Firebase URL</button>
+      </div>
+
+      <!-- 3 Haupt-Reiter -->
+      <nav class="mt-4 grid grid-cols-3 gap-1.5 bg-neutral-900 p-1 rounded-2xl border border-neutral-800">
+        <button id="tab-new" onclick="switchTab('new')" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
+          Neue Buchung
+        </button>
+        <button id="tab-edit" onclick="switchTab('edit')" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+          Bearbeiten
+        </button>
+        <button id="tab-book" onclick="switchTab('book')" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+          Haushaltsbuch
+        </button>
+      </nav>
+    </header>
+
+    <main class="px-4 mt-5 space-y-5">
+      <!-- ANSICHT 1: NEUE BUCHUNG -->
+      <section id="view-new" class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-lg">
+        <h2 class="text-base font-bold text-white mb-4">Neue Buchung erfassen</h2>
+        <form id="newForm" onsubmit="handleCreateBooking(event)" autocomplete="off" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="newDatum" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datum</label>
+              <input type="date" id="newDatum" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+            </div>
+
+            <div class="relative">
+              <label for="newSparteInput" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Sparte</label>
+              <input type="text" id="newSparteInput" placeholder="Tippen zum Suchen..." required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
               <div id="newSparteDrop" class="combo-dropdown"></div>
+              <div id="newSparteHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
           </div>
-          <div id="newSparteHint" class="combo-hint"></div>
-        </div>
 
-        <div class="field">
-          <label for="newAusgaben">Ausgaben</label>
-          <input type="number" id="newAusgaben" step="0.01" min="0" placeholder="0.00" />
-        </div>
-
-        <div class="field">
-          <label for="newEinnahmen">Einnahmen</label>
-          <input type="number" id="newEinnahmen" step="0.01" min="0" placeholder="0.00" />
-        </div>
-
-        <div class="field">
-          <label for="newDetailInput">Detail</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="newDetailInput" placeholder="Tippen zum Suchen..." />
-              <div id="newDetailDrop" class="combo-dropdown"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="newAusgaben" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Ausgaben</label>
+              <input type="number" id="newAusgaben" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
             </div>
-            <button type="button" class="btn-mini" title="Neues Detail hinzufügen" onclick="openAddDropdownModal('detail')">+</button>
-          </div>
-          <div id="newDetailHint" class="combo-hint"></div>
-        </div>
 
-        <div class="field">
-          <label for="newGeschaeftInput">Geschäft</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="newGeschaeftInput" placeholder="Tippen zum Suchen..." />
-              <div id="newGeschaeftDrop" class="combo-dropdown"></div>
+            <div>
+              <label for="newEinnahmen" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Einnahmen</label>
+              <input type="number" id="newEinnahmen" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
             </div>
-            <button type="button" class="btn-mini" title="Neues Geschäft hinzufügen" onclick="openAddDropdownModal('geschaeft')">+</button>
           </div>
-          <div id="newGeschaeftHint" class="combo-hint"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="relative">
+              <label for="newDetailInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Detail</label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <input type="text" id="newDetailInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+                  <div id="newDetailDrop" class="combo-dropdown"></div>
+                </div>
+                <button type="button" onclick="openAddDropdownModal('detail')" title="Neues Detail hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
+                  +
+                </button>
+              </div>
+              <div id="newDetailHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
+            </div>
+
+            <div class="relative">
+              <label for="newGeschaeftInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Geschäft</label>
+              <div class="flex gap-2">
+                <div class="relative flex-1">
+                  <input type="text" id="newGeschaeftInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+                  <div id="newGeschaeftDrop" class="combo-dropdown"></div>
+                </div>
+                <button type="button" onclick="openAddDropdownModal('geschaeft')" title="Neues Geschäft hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
+                  +
+                </button>
+              </div>
+              <div id="newGeschaeftHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="newBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
+            <input type="text" id="newBemerkung" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+          </div>
+
+          <button type="submit" id="btnSaveNew" class="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white font-semibold py-3.5 px-5 rounded-2xl shadow-lg shadow-orange-500/15 border border-orange-400/30 text-sm transition">
+            Speichern
+          </button>
+        </form>
+      </section>
+
+      <!-- ANSICHT 2: BEARBEITEN / LÖSCHEN -->
+      <section id="view-edit" class="hidden bg-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-lg space-y-4">
+        <h2 class="text-base font-bold text-white">Datensatz suchen &amp; bearbeiten</h2>
+
+        <div>
+          <label for="editSearch" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Suche</label>
+          <input type="text" id="editSearch" placeholder="Nach Datum, Sparte, Detail, Geschäft oder Betrag filtern..." oninput="renderEditList()" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
         </div>
 
-        <div class="field span-2">
-          <label for="newBemerkung">Bemerkung</label>
-          <input type="text" id="newBemerkung" placeholder="Optional" />
-        </div>
+        <div id="editSelectList" class="max-h-60 overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 divide-y divide-neutral-800"></div>
 
-        <div class="span-2">
-          <button type="submit" class="btn-primary" id="btnSaveNew">Speichern</button>
-        </div>
-      </form>
-    </section>
+        <form id="editForm" onsubmit="handleUpdateBooking(event)" autocomplete="off" class="hidden pt-3 border-t border-neutral-800 space-y-4">
+          <input type="hidden" id="editId" />
 
-    <!-- VIEW 2: BEARBEITEN / LÖSCHEN -->
-    <section id="view-edit" class="card hidden">
-      <h2>Datensatz auswählen &amp; bearbeiten</h2>
-      <div class="field" style="margin-bottom:14px;">
-        <label for="editSearch">Buchung suchen / auswählen</label>
-        <input type="text" id="editSearch" placeholder="Nach Datum, Sparte, Detail, Geschäft oder Betrag filtern..." oninput="renderEditList()" />
-      </div>
-      <div id="editSelectList" style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:12px; margin-bottom:16px;"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="editDatum" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datum</label>
+              <input type="date" id="editDatum" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+            </div>
 
-      <form id="editForm" class="form-grid hidden" onsubmit="handleUpdateBooking(event)" autocomplete="off">
-        <input type="hidden" id="editId" />
-        <div class="field">
-          <label for="editDatum">Datum</label>
-          <input type="date" id="editDatum" required />
-        </div>
-
-        <div class="field">
-          <label for="editSparteInput">Sparte</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="editSparteInput" placeholder="Tippen zum Suchen..." required />
+            <div class="relative">
+              <label for="editSparteInput" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Sparte</label>
+              <input type="text" id="editSparteInput" placeholder="Tippen zum Suchen..." required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
               <div id="editSparteDrop" class="combo-dropdown"></div>
+              <div id="editSparteHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
           </div>
-          <div id="editSparteHint" class="combo-hint"></div>
-        </div>
 
-        <div class="field">
-          <label for="editAusgaben">Ausgaben</label>
-          <input type="number" id="editAusgaben" step="0.01" min="0" />
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="editAusgaben" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Ausgaben</label>
+              <input type="number" id="editAusgaben" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+            </div>
 
-        <div class="field">
-          <label for="editEinnahmen">Einnahmen</label>
-          <input type="number" id="editEinnahmen" step="0.01" min="0" />
-        </div>
+            <div>
+              <label for="editEinnahmen" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Einnahmen</label>
+              <input type="number" id="editEinnahmen" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+            </div>
+          </div>
 
-        <div class="field">
-          <label for="editDetailInput">Detail</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="editDetailInput" placeholder="Tippen zum Suchen..." />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="relative">
+              <label for="editDetailInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Detail</label>
+              <input type="text" id="editDetailInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
               <div id="editDetailDrop" class="combo-dropdown"></div>
+              <div id="editDetailHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
-          </div>
-          <div id="editDetailHint" class="combo-hint"></div>
-        </div>
 
-        <div class="field">
-          <label for="editGeschaeftInput">Geschäft</label>
-          <div class="combo-wrap">
-            <div class="combo-input-box">
-              <input type="text" id="editGeschaeftInput" placeholder="Tippen zum Suchen..." />
+            <div class="relative">
+              <label for="editGeschaeftInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Geschäft</label>
+              <input type="text" id="editGeschaeftInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
               <div id="editGeschaeftDrop" class="combo-dropdown"></div>
+              <div id="editGeschaeftHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
           </div>
-          <div id="editGeschaeftHint" class="combo-hint"></div>
-        </div>
 
-        <div class="field span-2">
-          <label for="editBemerkung">Bemerkung</label>
-          <input type="text" id="editBemerkung" />
-        </div>
+          <div>
+            <label for="editBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
+            <input type="text" id="editBemerkung" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+          </div>
 
-        <div class="span-2" style="display:flex; gap:10px;">
-          <button type="submit" class="btn-primary" style="flex:2;">Änderungen speichern</button>
-          <button type="button" class="btn-danger" style="flex:1;" onclick="handleDeleteBooking()">Löschen</button>
-        </div>
-      </form>
-    </section>
+          <div class="flex gap-3 pt-1">
+            <button type="submit" class="flex-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-4 rounded-xl text-sm transition">
+              Änderungen speichern
+            </button>
+            <button type="button" onclick="handleDeleteBooking()" class="flex-1 py-3 px-4 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/60 text-red-300 font-semibold text-sm transition">
+              Löschen
+            </button>
+          </div>
+        </form>
+      </section>
 
-    <!-- VIEW 3: HAUSHALTSBUCH -->
-    <section id="view-book" class="hidden">
-      <div id="accordionContainer"></div>
-    </section>
-  </main>
+      <!-- ANSICHT 3: HAUSHALTSBUCH -->
+      <section id="view-book" class="hidden space-y-3">
+        <div id="accordionContainer" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
 
   <!-- MODAL: NEUES DETAIL / GESCHÄFT -->
-  <div id="dropdownModal" class="modal-backdrop">
-    <div class="modal">
-      <h2 id="ddModalTitle">Neuer Eintrag</h2>
-      <div class="field" style="margin-bottom:16px;">
-        <label for="ddModalInput">Bezeichnung</label>
-        <input type="text" id="ddModalInput" placeholder="Name eingeben..." />
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button type="button" class="btn-secondary" onclick="closeDropdownModal()">Abbrechen</button>
-        <button type="button" class="btn-primary" style="width:auto;" onclick="saveNewDropdownItem()">Speichern</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: FIREBASE URL -->
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal">
-      <h2>Firebase Verbindung</h2>
-      <div class="field" style="margin-bottom:16px;">
-        <label for="cfgFirebaseUrl">Firebase Realtime Database URL</label>
-        <input type="url" id="cfgFirebaseUrl" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app" />
-      </div>
-      <div style="display:flex; gap:10px; justify-content:space-between;">
-        <button type="button" class="btn-secondary" onclick="closeSettings()">Schliessen</button>
-        <button type="button" class="btn-primary" style="width:auto;" onclick="saveSettings()">Verbinden &amp; Laden</button>
+  <div id="dropdownModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border border-neutral-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="ddModalTitle" class="text-lg font-bold text-white mb-1">Neuer Eintrag</h3>
+      <p class="text-xs text-neutral-400 mb-4">Wird direkt in Firebase gespeichert und beim nächsten Öffnen in Excel übernommen.</p>
+      <label for="ddModalInput" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Bezeichnung</label>
+      <input type="text" id="ddModalInput" placeholder="Name eingeben..." class="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-sm mb-5" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveNewDropdownItem(); }" />
+      <div class="flex gap-3">
+        <button type="button" onclick="closeDropdownModal()" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Abbrechen</button>
+        <button type="button" onclick="saveNewDropdownItem()" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- MODAL: FIREBASE EINSTELLUNGEN -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-neutral-950 border border-neutral-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Firebase Einstellungen</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 text-neutral-400 hover:text-white rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-neutral-400 mb-3">Realtime Database URL (dieselbe URL wie in deinem Excel-Makro):</p>
+      <label for="cfgFirebaseUrl" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datenbank-URL</label>
+      <input type="url" id="cfgFirebaseUrl" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono mb-5" />
+
+      <div class="flex gap-3">
+        <button type="button" onclick="closeSettingsModal()" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Schliessen</button>
+        <button type="button" onclick="saveSettings()" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Laden</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -562,16 +349,26 @@
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-neutral-900 border border-orange-500/40 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl text-center';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 2600);
     }
 
     function switchTab(tab) {
       ['new', 'edit', 'book'].forEach(k => {
-        document.getElementById('tab-' + k).classList.toggle('active', k === tab);
-        document.getElementById('view-' + k).classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById('tab-' + k);
+        const isActive = k === tab;
+        btn.className = isActive
+          ? 'py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition'
+          : 'py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition';
+        document.getElementById('view-' + k).classList.toggle('hidden', !isActive);
       });
       if (tab === 'edit') renderEditList();
       if (tab === 'book') renderHaushaltsbuch();
@@ -625,7 +422,7 @@
         const topMatch = input.value.trim() && currentMatches.length > 0 ? currentMatches[0] : '';
 
         if (topMatch && topMatch.trim().toLowerCase() !== input.value.trim().toLowerCase()) {
-          hint.textContent = `Vorschlag: ${topMatch} (Enter / Tippen zum Übernehmen)`;
+          hint.textContent = `Vorschlag: ${topMatch} (Enter / Tippen)`;
           hint.onclick = () => selectItem(topMatch);
         } else {
           hint.textContent = '';
@@ -641,7 +438,7 @@
         drop.innerHTML = currentMatches.slice(0, 30).map((opt, idx) => `
           <div class="combo-option ${idx === 0 && input.value.trim() ? 'highlighted' : ''}" data-val="${escapeHtml(opt)}">
             <span>${escapeHtml(opt)}</span>
-            ${idx === 0 && input.value.trim() ? '<span class="combo-badge">Vorschlag</span>' : ''}
+            ${idx === 0 && input.value.trim() ? '<span class="text-[10px] bg-orange-500/20 text-orange-300 border border-orange-500/40 px-2 py-0.5 rounded-full">Vorschlag</span>' : ''}
           </div>
         `).join('');
         drop.classList.add('open');
@@ -741,6 +538,13 @@
     });
 
     // --- FIREBASE REST API SYNC ---
+    function updateStatusBadge(ok, label) {
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      dot.className = ok ? 'w-2 h-2 rounded-full bg-orange-500 shrink-0' : 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+      txt.textContent = label;
+    }
+
     async function fbFetch(path, options = {}) {
       const base = getBaseUrl();
       if (!base) throw new Error('Bitte zuerst Firebase-URL oben rechts eintragen.');
@@ -753,12 +557,13 @@
     }
 
     async function syncAll() {
+      const icon = document.getElementById('sync-icon');
       try {
-        document.getElementById('syncBtn').textContent = '↻ Lädt...';
+        icon.classList.add('animate-spin');
         const data = await fbFetch('/budget');
         if (!data) {
           showToast('Noch keine Daten in Firebase. Bitte Budget.xlsm einmal schliessen.');
-          document.getElementById('syncBtn').textContent = '↻ Sync';
+          updateStatusBadge(true, 'Verbunden (leer)');
           return;
         }
 
@@ -789,11 +594,13 @@
 
         renderHaushaltsbuch();
         renderEditList();
-        document.getElementById('syncBtn').textContent = '✓ Sync';
+        updateStatusBadge(true, `Synchronisiert (${state.bookings.length} Buchungen)`);
         showToast('Synchronisiert');
       } catch (err) {
-        document.getElementById('syncBtn').textContent = '⚠ Sync';
+        updateStatusBadge(false, err.message);
         showToast(err.message);
+      } finally {
+        icon.classList.remove('animate-spin');
       }
     }
 
@@ -808,12 +615,12 @@
       document.getElementById('ddModalTitle').textContent =
         type === 'detail' ? `Neues Detail zu «${exactSparte.trim()}»` : 'Neues Geschäft hinzufügen';
       document.getElementById('ddModalInput').value = '';
-      document.getElementById('dropdownModal').classList.add('open');
+      document.getElementById('dropdownModal').classList.remove('hidden');
       document.getElementById('ddModalInput').focus();
     }
 
     function closeDropdownModal() {
-      document.getElementById('dropdownModal').classList.remove('open');
+      document.getElementById('dropdownModal').classList.add('hidden');
     }
 
     async function saveNewDropdownItem() {
@@ -845,7 +652,7 @@
           document.getElementById('newDetailInput').value = val;
         }
         closeDropdownModal();
-        showToast('Eintrag gespeichert (wird in Excel übernommen)');
+        showToast('Eintrag gespeichert');
       } catch (err) {
         showToast(err.message);
       }
@@ -921,210 +728,4 @@
 
       const container = document.getElementById('editSelectList');
       if (filtered.length === 0) {
-        container.innerHTML = '<div style="padding:14px; color:var(--muted);">Keine Buchungen gefunden.</div>';
-        return;
-      }
-      container.innerHTML = filtered.map(b => {
-        const betrag = b.ausgaben !== '' ? formatNum(b.ausgaben) : formatNum(b.einnahmen);
-        return `
-          <div onclick="selectBookingForEdit('${escapeHtml(b.id)}')" style="padding:11px 14px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; gap:10px;">
-            <div>
-              <strong>${formatDisplayDate(b.datum)}</strong> · ${escapeHtml(b.detail || b.sparte)}
-              <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml([b.sparte, b.geschaeft, b.bemerkung].filter(Boolean).join(' | '))}</div>
-            </div>
-            <div style="font-weight:700; white-space:nowrap;">${betrag}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectBookingForEdit(id) {
-      const b = state.bookings.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('editId').value = b.id;
-      document.getElementById('editDatum').value = b.datum;
-      document.getElementById('editSparteInput').value = b.sparte;
-      document.getElementById('editDetailInput').value = b.detail;
-      document.getElementById('editAusgaben').value = b.ausgaben;
-      document.getElementById('editEinnahmen').value = b.einnahmen;
-      document.getElementById('editGeschaeftInput').value = b.geschaeft;
-      document.getElementById('editBemerkung').value = b.bemerkung;
-      document.getElementById('editForm').classList.remove('hidden');
-      document.getElementById('editForm').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function handleUpdateBooking(e) {
-      e.preventDefault();
-      const exactSparte = resolveExactOption(state.sparten, document.getElementById('editSparteInput').value);
-      if (!exactSparte) {
-        showToast('Bitte eine gültige Sparte aus der Liste wählen');
-        return;
-      }
-      const detailOptions = state.detailsMap[exactSparte] || [];
-      const rawDetail = document.getElementById('editDetailInput').value;
-      const exactDetail = rawDetail.trim() ? (resolveExactOption(detailOptions, rawDetail) || rawDetail.trim()) : '';
-
-      const rawGeschaeft = document.getElementById('editGeschaeftInput').value;
-      const exactGeschaeft = rawGeschaeft.trim() ? (resolveExactOption(state.geschaefte, rawGeschaeft) || rawGeschaeft.trim()) : '';
-
-      try {
-        const id = document.getElementById('editId').value;
-        const booking = {
-          id,
-          datum: document.getElementById('editDatum').value,
-          ausgaben: document.getElementById('editAusgaben').value !== '' ? Number(document.getElementById('editAusgaben').value) : null,
-          einnahmen: document.getElementById('editEinnahmen').value !== '' ? Number(document.getElementById('editEinnahmen').value) : null,
-          sparte: exactSparte,
-          detail: exactDetail,
-          geschaeft: exactGeschaeft,
-          bemerkung: document.getElementById('editBemerkung').value.trim() || ''
-        };
-        await fbFetch(`/budget/bookings/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify(booking)
-        });
-        document.getElementById('editForm').classList.add('hidden');
-        showToast('Änderungen gespeichert');
-        await syncAll();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function handleDeleteBooking() {
-      if (!confirm('Diesen Datensatz wirklich löschen?')) return;
-      try {
-        const id = document.getElementById('editId').value;
-        await fbFetch(`/budget/bookings/${id}`, { method: 'DELETE' });
-        document.getElementById('editForm').classList.add('hidden');
-        showToast('Datensatz gelöscht');
-        await syncAll();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    // --- HAUSHALTSBUCH ---
-    function toggleYear(year) {
-      state.openYear = (state.openYear === year) ? null : year;
-      if (state.openYear !== year) state.openMonthKey = null;
-      renderHaushaltsbuch();
-    }
-
-    function toggleMonth(monthKey) {
-      state.openMonthKey = (state.openMonthKey === monthKey) ? null : monthKey;
-      renderHaushaltsbuch();
-    }
-
-    function renderHaushaltsbuch() {
-      const container = document.getElementById('accordionContainer');
-      if (!state.bookings.length) {
-        container.innerHTML = '<div class="card">Keine Buchungen vorhanden. Bitte oben rechts auf «Firebase» tippen und URL eintragen.</div>';
-        return;
-      }
-
-      const sorted = [...state.bookings].sort((a,b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
-      const tree = {};
-      sorted.forEach(b => {
-        const [y, m] = b.datum.split('-');
-        if (!y || !m) return;
-        if (!tree[y]) tree[y] = {};
-        if (!tree[y][m]) tree[y][m] = [];
-        tree[y][m].push(b);
-      });
-
-      const years = Object.keys(tree).sort((a,b) => b.localeCompare(a));
-      container.innerHTML = years.map(y => {
-        const isYearOpen = state.openYear === y;
-        const months = Object.keys(tree[y]).sort((a,b) => b.localeCompare(a));
-        const yearCount = months.reduce((acc, m) => acc + tree[y][m].length, 0);
-
-        const monthsHtml = isYearOpen ? `<div class="month-list">` + months.map(m => {
-          const mKey = `${y}-${m}`;
-          const isMonthOpen = state.openMonthKey === mKey;
-          const mName = MONATE_NAMEN[parseInt(m, 10) - 1] || m;
-          const rows = tree[y][m];
-
-          const tableHtml = isMonthOpen ? `
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Datum</th>
-                    <th class="num">Ausgaben</th>
-                    <th class="num">Einnahmen</th>
-                    <th>Sparte</th>
-                    <th>Detail</th>
-                    <th>Geschäft</th>
-                    <th>Bemerkung</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map(r => `
-                    <tr class="clickable" onclick="jumpToEdit('${escapeHtml(r.id)}')">
-                      <td>${formatDisplayDate(r.datum)}</td>
-                      <td class="num">${formatNum(r.ausgaben)}</td>
-                      <td class="num">${formatNum(r.einnahmen)}</td>
-                      <td>${escapeHtml(r.sparte)}</td>
-                      <td>${escapeHtml(r.detail)}</td>
-                      <td>${escapeHtml(r.geschaeft)}</td>
-                      <td>${escapeHtml(r.bemerkung)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          ` : '';
-
-          return `
-            <div class="month-block">
-              <button type="button" class="month-header ${isMonthOpen ? 'open' : ''}" onclick="toggleMonth('${mKey}')">
-                <span>${isMonthOpen ? '▼' : '▶'} ${mName} ${y}</span>
-                <span class="count-pill">${rows.length}</span>
-              </button>
-              ${tableHtml}
-            </div>
-          `;
-        }).join('') + `</div>` : '';
-
-        return `
-          <div class="year-block">
-            <button type="button" class="year-header" onclick="toggleYear('${y}')">
-              <span>${isYearOpen ? '▼' : '▶'} ${y}</span>
-              <span class="count-pill">${yearCount} Buchungen</span>
-            </button>
-            ${monthsHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function jumpToEdit(id) {
-      switchTab('edit');
-      selectBookingForEdit(id);
-    }
-
-    function openSettings() {
-      document.getElementById('cfgFirebaseUrl').value = getBaseUrl();
-      document.getElementById('settingsModal').classList.add('open');
-    }
-    function closeSettings() {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
-    async function saveSettings() {
-      const url = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
-      if (!url) { showToast('Bitte URL eingeben'); return; }
-      localStorage.setItem('budget_firebase_url', url);
-      closeSettings();
-      await syncAll();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-
-    renderHaushaltsbuch();
-    if (getBaseUrl()) syncAll();
-  </script>
-</body>
-</html>
+        container.innerHTML = '<div class="p-4 text-
