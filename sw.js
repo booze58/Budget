@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budget-firebase-v3';
+const CACHE_NAME = 'budget-firebase-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -16,6 +16,6 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('firebaseio.com')) return;
+  if (e.request.url.includes('firebasedatabase.app')) return;
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });

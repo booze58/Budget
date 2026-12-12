@@ -10,10 +10,7 @@
   <title>Budget</title>
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -23,9 +20,7 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     };
@@ -39,15 +34,6 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
     }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
     .combo-dropdown {
       position: absolute;
       top: calc(100% + 4px);
@@ -62,9 +48,7 @@
       z-index: 60;
       display: none;
     }
-    .combo-dropdown.open {
-      display: block;
-    }
+    .combo-dropdown.open { display: block; }
     .combo-option {
       padding: 11px 14px;
       font-size: 0.9rem;
@@ -75,11 +59,8 @@
       align-items: center;
       color: #e5e5e5;
     }
-    .combo-option:last-child {
-      border-bottom: none;
-    }
-    .combo-option:hover,
-    .combo-option.highlighted {
+    .combo-option:last-child { border-bottom: none; }
+    .combo-option:hover, .combo-option.highlighted {
       background: rgba(249, 115, 22, 0.16);
       color: #fb923c;
       font-weight: 600;
@@ -88,12 +69,10 @@
 </head>
 <body class="bg-black text-neutral-100 antialiased selection:bg-orange-500/30 min-h-screen flex flex-col">
 
-  <!-- Toast-Benachrichtigungen -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-  <div class="flex-1 flex flex-col max-w-lg w-full mx-auto pb-12 bg-black">
-    <!-- Header im Packlisten-Stil -->
-    <header class="bg-neutral-950 text-white pt-8 pb-5 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 sticky top-0 z-30">
+  <div class="flex-1 flex flex-col max-w-lg w-full mx-auto pb-12 bg-black relative z-10">
+    <header class="bg-neutral-950 text-white pt-8 pb-5 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 relative z-20">
       <div class="flex items-center justify-between">
         <div>
           <p class="text-orange-400 text-xs font-semibold uppercase tracking-wider mb-0.5">Finanzen &amp; Firebase Sync</p>
@@ -103,12 +82,12 @@
           </h1>
         </div>
         <div class="flex items-center gap-2">
-          <button id="sync-now-btn" onclick="syncAll()" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Synchronisieren">
+          <button type="button" id="sync-now-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Synchronisieren">
             <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
           </button>
-          <button onclick="openSettingsModal()" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Firebase Einstellungen">
+          <button type="button" id="open-settings-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Firebase Einstellungen">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -117,34 +96,32 @@
         </div>
       </div>
 
-      <!-- Statusleiste -->
       <div class="mt-3 flex items-center justify-between text-[11px] bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-xl text-neutral-300">
         <span class="flex items-center gap-1.5 truncate">
           <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
           <span id="cloud-status-text" class="truncate">Bereit</span>
         </span>
-        <button onclick="openSettingsModal()" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Firebase URL</button>
+        <button type="button" id="url-link-btn" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Firebase URL</button>
       </div>
 
-      <!-- 3 Haupt-Reiter -->
       <nav class="mt-4 grid grid-cols-3 gap-1.5 bg-neutral-900 p-1 rounded-2xl border border-neutral-800">
-        <button id="tab-new" onclick="switchTab('new')" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
+        <button type="button" id="tab-new" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
           Neue Buchung
         </button>
-        <button id="tab-edit" onclick="switchTab('edit')" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+        <button type="button" id="tab-edit" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
           Bearbeiten
         </button>
-        <button id="tab-book" onclick="switchTab('book')" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+        <button type="button" id="tab-book" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
           Haushaltsbuch
         </button>
       </nav>
     </header>
 
-    <main class="px-4 mt-5 space-y-5">
+    <main class="px-4 mt-5 space-y-5 relative z-10">
       <!-- ANSICHT 1: NEUE BUCHUNG -->
       <section id="view-new" class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-lg">
         <h2 class="text-base font-bold text-white mb-4">Neue Buchung erfassen</h2>
-        <form id="newForm" onsubmit="handleCreateBooking(event)" autocomplete="off" class="space-y-4">
+        <form id="newForm" autocomplete="off" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="newDatum" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datum</label>
@@ -179,7 +156,7 @@
                   <input type="text" id="newDetailInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
                   <div id="newDetailDrop" class="combo-dropdown"></div>
                 </div>
-                <button type="button" onclick="openAddDropdownModal('detail')" title="Neues Detail hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
+                <button type="button" id="add-detail-btn" title="Neues Detail hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
                   +
                 </button>
               </div>
@@ -193,7 +170,7 @@
                   <input type="text" id="newGeschaeftInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
                   <div id="newGeschaeftDrop" class="combo-dropdown"></div>
                 </div>
-                <button type="button" onclick="openAddDropdownModal('geschaeft')" title="Neues Geschäft hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
+                <button type="button" id="add-geschaeft-btn" title="Neues Geschäft hinzufügen" class="px-3.5 rounded-xl bg-neutral-900 hover:bg-orange-500 text-orange-400 hover:text-white border border-neutral-700 hover:border-orange-500 font-bold text-base transition shrink-0">
                   +
                 </button>
               </div>
@@ -218,12 +195,12 @@
 
         <div>
           <label for="editSearch" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Suche</label>
-          <input type="text" id="editSearch" placeholder="Nach Datum, Sparte, Detail, Geschäft oder Betrag filtern..." oninput="renderEditList()" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+          <input type="text" id="editSearch" placeholder="Nach Datum, Sparte, Detail, Geschäft oder Betrag filtern..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
         </div>
 
         <div id="editSelectList" class="max-h-60 overflow-y-auto rounded-2xl border border-neutral-800 bg-neutral-900 divide-y divide-neutral-800"></div>
 
-        <form id="editForm" onsubmit="handleUpdateBooking(event)" autocomplete="off" class="hidden pt-3 border-t border-neutral-800 space-y-4">
+        <form id="editForm" autocomplete="off" class="hidden pt-3 border-t border-neutral-800 space-y-4">
           <input type="hidden" id="editId" />
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -274,10 +251,10 @@
           </div>
 
           <div class="flex gap-3 pt-1">
-            <button type="submit" class="flex-2 w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-4 rounded-xl text-sm transition">
+            <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-4 rounded-xl text-sm transition">
               Änderungen speichern
             </button>
-            <button type="button" onclick="handleDeleteBooking()" class="flex-1 py-3 px-4 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/60 text-red-300 font-semibold text-sm transition">
+            <button type="button" id="delete-booking-btn" class="px-4 py-3 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/60 text-red-300 font-semibold text-sm transition shrink-0">
               Löschen
             </button>
           </div>
@@ -292,25 +269,25 @@
   </div>
 
   <!-- MODAL: NEUES DETAIL / GESCHÄFT -->
-  <div id="dropdownModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="dropdownModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-neutral-950 border border-neutral-800 rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <h3 id="ddModalTitle" class="text-lg font-bold text-white mb-1">Neuer Eintrag</h3>
       <p class="text-xs text-neutral-400 mb-4">Wird direkt in Firebase gespeichert und beim nächsten Öffnen in Excel übernommen.</p>
       <label for="ddModalInput" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Bezeichnung</label>
-      <input type="text" id="ddModalInput" placeholder="Name eingeben..." class="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-sm mb-5" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveNewDropdownItem(); }" />
+      <input type="text" id="ddModalInput" placeholder="Name eingeben..." class="w-full px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-sm mb-5" />
       <div class="flex gap-3">
-        <button type="button" onclick="closeDropdownModal()" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Abbrechen</button>
-        <button type="button" onclick="saveNewDropdownItem()" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern</button>
+        <button type="button" id="dd-cancel-btn" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Abbrechen</button>
+        <button type="button" id="dd-save-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: FIREBASE EINSTELLUNGEN -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-neutral-950 border border-neutral-800 rounded-t-3xl sm:rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-white">Firebase Einstellungen</h3>
-        <button onclick="closeSettingsModal()" class="p-1.5 text-neutral-400 hover:text-white rounded-lg">
+        <button type="button" id="settings-close-x" class="p-1.5 text-neutral-400 hover:text-white rounded-lg">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
@@ -322,8 +299,8 @@
       <input type="url" id="cfgFirebaseUrl" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 outline-none text-xs font-mono mb-5" />
 
       <div class="flex gap-3">
-        <button type="button" onclick="closeSettingsModal()" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Schliessen</button>
-        <button type="button" onclick="saveSettings()" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Laden</button>
+        <button type="button" id="settings-cancel-btn" class="flex-1 py-3 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 font-semibold text-sm transition">Schliessen</button>
+        <button type="button" id="settings-save-btn" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-md transition">Speichern &amp; Laden</button>
       </div>
     </div>
   </div>
@@ -387,7 +364,6 @@
       return n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // --- SMART AUTOCOMPLETE / COMBOBOX ---
     function findMatches(items, query) {
       const q = query.trim().toLowerCase();
       if (!q) return items;
@@ -492,9 +468,7 @@
     }
 
     setupComboBox({
-      inputId: 'newSparteInput',
-      dropId: 'newSparteDrop',
-      hintId: 'newSparteHint',
+      inputId: 'newSparteInput', dropId: 'newSparteDrop', hintId: 'newSparteHint',
       getOptions: () => state.sparten,
       onSelect: () => {
         document.getElementById('newDetailInput').value = '';
@@ -502,22 +476,15 @@
       }
     });
     setupComboBox({
-      inputId: 'newDetailInput',
-      dropId: 'newDetailDrop',
-      hintId: 'newDetailHint',
+      inputId: 'newDetailInput', dropId: 'newDetailDrop', hintId: 'newDetailHint',
       getOptions: () => getDetailsForSparteInput('newSparteInput')
     });
     setupComboBox({
-      inputId: 'newGeschaeftInput',
-      dropId: 'newGeschaeftDrop',
-      hintId: 'newGeschaeftHint',
+      inputId: 'newGeschaeftInput', dropId: 'newGeschaeftDrop', hintId: 'newGeschaeftHint',
       getOptions: () => state.geschaefte
     });
-
     setupComboBox({
-      inputId: 'editSparteInput',
-      dropId: 'editSparteDrop',
-      hintId: 'editSparteHint',
+      inputId: 'editSparteInput', dropId: 'editSparteDrop', hintId: 'editSparteHint',
       getOptions: () => state.sparten,
       onSelect: () => {
         document.getElementById('editDetailInput').value = '';
@@ -525,19 +492,14 @@
       }
     });
     setupComboBox({
-      inputId: 'editDetailInput',
-      dropId: 'editDetailDrop',
-      hintId: 'editDetailHint',
+      inputId: 'editDetailInput', dropId: 'editDetailDrop', hintId: 'editDetailHint',
       getOptions: () => getDetailsForSparteInput('editSparteInput')
     });
     setupComboBox({
-      inputId: 'editGeschaeftInput',
-      dropId: 'editGeschaeftDrop',
-      hintId: 'editGeschaeftHint',
+      inputId: 'editGeschaeftInput', dropId: 'editGeschaeftDrop', hintId: 'editGeschaeftHint',
       getOptions: () => state.geschaefte
     });
 
-    // --- FIREBASE REST API SYNC ---
     function updateStatusBadge(ok, label) {
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
@@ -547,7 +509,7 @@
 
     async function fbFetch(path, options = {}) {
       const base = getBaseUrl();
-      if (!base) throw new Error('Bitte zuerst Firebase-URL oben rechts eintragen.');
+      if (!base) throw new Error('Bitte zuerst Firebase-URL eintragen.');
       const res = await fetch(`${base}${path}.json`, {
         ...options,
         headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
@@ -566,9 +528,8 @@
           updateStatusBadge(true, 'Verbunden (leer)');
           return;
         }
-
         const rawBookings = data.bookings || {};
-        const bookings = Object.keys(rawBookings).map(key => {
+        state.bookings = Object.keys(rawBookings).map(key => {
           const b = rawBookings[key];
           return {
             id: key,
@@ -582,7 +543,6 @@
           };
         }).filter(b => b.datum);
 
-        state.bookings = bookings;
         state.sparten = (data.sparten || []).filter(s => String(s || '').trim() !== '');
         state.detailsMap = data.detailsMap || {};
         state.geschaefte = [...new Set((data.geschaefte || []).filter(g => String(g || '').trim() !== ''))].sort((a,b) => a.localeCompare(b, 'de'));
@@ -604,7 +564,6 @@
       }
     }
 
-    // --- NEUES DETAIL / GESCHÄFT HINZUFÜGEN ---
     function openAddDropdownModal(type) {
       currentDropdownType = type;
       const exactSparte = resolveExactOption(state.sparten, document.getElementById('newSparteInput').value);
@@ -631,10 +590,7 @@
           if (!state.geschaefte.some(g => g.toLowerCase() === val.toLowerCase())) {
             state.geschaefte.push(val);
             state.geschaefte.sort((a,b) => a.localeCompare(b, 'de'));
-            await fbFetch('/budget/geschaefte', {
-              method: 'PUT',
-              body: JSON.stringify(state.geschaefte)
-            });
+            await fbFetch('/budget/geschaefte', { method: 'PUT', body: JSON.stringify(state.geschaefte) });
             localStorage.setItem('budget_fb_geschaefte', JSON.stringify(state.geschaefte));
           }
           document.getElementById('newGeschaeftInput').value = val;
@@ -643,10 +599,7 @@
           if (!state.detailsMap[exactSparte]) state.detailsMap[exactSparte] = [];
           if (!state.detailsMap[exactSparte].some(d => d.toLowerCase() === val.toLowerCase())) {
             state.detailsMap[exactSparte].push(val);
-            await fbFetch(`/budget/detailsMap/${encodeURIComponent(exactSparte)}`, {
-              method: 'PUT',
-              body: JSON.stringify(state.detailsMap[exactSparte])
-            });
+            await fbFetch(`/budget/detailsMap/${encodeURIComponent(exactSparte)}`, { method: 'PUT', body: JSON.stringify(state.detailsMap[exactSparte]) });
             localStorage.setItem('budget_fb_details', JSON.stringify(state.detailsMap));
           }
           document.getElementById('newDetailInput').value = val;
@@ -658,7 +611,6 @@
       }
     }
 
-    // --- NEUE BUCHUNG (Maske nach Speichern komplett leeren) ---
     function clearNewForm() {
       document.getElementById('newDatum').value = '';
       document.getElementById('newSparteInput').value = '';
@@ -680,7 +632,6 @@
         showToast('Bitte eine gültige Sparte aus der Liste wählen');
         return;
       }
-
       const detailOptions = state.detailsMap[exactSparte] || [];
       const rawDetail = document.getElementById('newDetailInput').value;
       const exactDetail = rawDetail.trim() ? (resolveExactOption(detailOptions, rawDetail) || rawDetail.trim()) : '';
@@ -701,12 +652,7 @@
           geschaeft: exactGeschaeft,
           bemerkung: document.getElementById('newBemerkung').value.trim() || ''
         };
-
-        await fbFetch(`/budget/bookings/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify(booking)
-        });
-
+        await fbFetch(`/budget/bookings/${id}`, { method: 'PUT', body: JSON.stringify(booking) });
         clearNewForm();
         showToast('Buchung gespeichert');
         await syncAll();
@@ -717,7 +663,6 @@
       }
     }
 
-    // --- BEARBEITEN / LÖSCHEN ---
     function renderEditList() {
       const q = document.getElementById('editSearch').value.toLowerCase().trim();
       const sorted = [...state.bookings].sort((a,b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
@@ -728,4 +673,250 @@
 
       const container = document.getElementById('editSelectList');
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="p-4 text-
+        container.innerHTML = '<div class="p-4 text-xs text-neutral-400">Keine Buchungen gefunden.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(b => {
+        const betrag = b.ausgaben !== '' ? formatNum(b.ausgaben) : formatNum(b.einnahmen);
+        return `
+          <div data-edit-id="${escapeHtml(b.id)}" class="edit-row p-3.5 hover:bg-neutral-800/70 cursor-pointer flex justify-between items-center gap-3 transition">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${formatDisplayDate(b.datum)} · ${escapeHtml(b.detail || b.sparte)}</div>
+              <div class="text-xs text-neutral-400 truncate">${escapeHtml([b.sparte, b.geschaeft, b.bemerkung].filter(Boolean).join(' | '))}</div>
+            </div>
+            <div class="text-sm font-bold text-orange-400 shrink-0 tabular-nums">${betrag}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.edit-row').forEach(el => {
+        el.addEventListener('click', () => selectBookingForEdit(el.getAttribute('data-edit-id')));
+      });
+    }
+
+    function selectBookingForEdit(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('editId').value = b.id;
+      document.getElementById('editDatum').value = b.datum;
+      document.getElementById('editSparteInput').value = b.sparte;
+      document.getElementById('editDetailInput').value = b.detail;
+      document.getElementById('editAusgaben').value = b.ausgaben;
+      document.getElementById('editEinnahmen').value = b.einnahmen;
+      document.getElementById('editGeschaeftInput').value = b.geschaeft;
+      document.getElementById('editBemerkung').value = b.bemerkung;
+      document.getElementById('editForm').classList.remove('hidden');
+      document.getElementById('editForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function handleUpdateBooking(e) {
+      e.preventDefault();
+      const exactSparte = resolveExactOption(state.sparten, document.getElementById('editSparteInput').value);
+      if (!exactSparte) {
+        showToast('Bitte eine gültige Sparte aus der Liste wählen');
+        return;
+      }
+      const detailOptions = state.detailsMap[exactSparte] || [];
+      const rawDetail = document.getElementById('editDetailInput').value;
+      const exactDetail = rawDetail.trim() ? (resolveExactOption(detailOptions, rawDetail) || rawDetail.trim()) : '';
+
+      const rawGeschaeft = document.getElementById('editGeschaeftInput').value;
+      const exactGeschaeft = rawGeschaeft.trim() ? (resolveExactOption(state.geschaefte, rawGeschaeft) || rawGeschaeft.trim()) : '';
+
+      try {
+        const id = document.getElementById('editId').value;
+        const booking = {
+          id,
+          datum: document.getElementById('editDatum').value,
+          ausgaben: document.getElementById('editAusgaben').value !== '' ? Number(document.getElementById('editAusgaben').value) : null,
+          einnahmen: document.getElementById('editEinnahmen').value !== '' ? Number(document.getElementById('editEinnahmen').value) : null,
+          sparte: exactSparte,
+          detail: exactDetail,
+          geschaeft: exactGeschaeft,
+          bemerkung: document.getElementById('editBemerkung').value.trim() || ''
+        };
+        await fbFetch(`/budget/bookings/${id}`, { method: 'PUT', body: JSON.stringify(booking) });
+        document.getElementById('editForm').classList.add('hidden');
+        showToast('Änderungen gespeichert');
+        await syncAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handleDeleteBooking() {
+      if (!confirm('Diesen Datensatz wirklich löschen?')) return;
+      try {
+        const id = document.getElementById('editId').value;
+        await fbFetch(`/budget/bookings/${id}`, { method: 'DELETE' });
+        document.getElementById('editForm').classList.add('hidden');
+        showToast('Datensatz gelöscht');
+        await syncAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderHaushaltsbuch() {
+      const container = document.getElementById('accordionContainer');
+      if (!state.bookings.length) {
+        container.innerHTML = '<div class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 text-sm text-neutral-400">Keine Buchungen vorhanden. Bitte oben rechts auf das Zahnrad tippen und die Firebase-URL eintragen.</div>';
+        return;
+      }
+
+      const sorted = [...state.bookings].sort((a,b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
+      const tree = {};
+      sorted.forEach(b => {
+        const [y, m] = b.datum.split('-');
+        if (!y || !m) return;
+        if (!tree[y]) tree[y] = {};
+        if (!tree[y][m]) tree[y][m] = [];
+        tree[y][m].push(b);
+      });
+
+      const years = Object.keys(tree).sort((a,b) => b.localeCompare(a));
+      container.innerHTML = years.map(y => {
+        const isYearOpen = state.openYear === y;
+        const months = Object.keys(tree[y]).sort((a,b) => b.localeCompare(a));
+        const yearCount = months.reduce((acc, m) => acc + tree[y][m].length, 0);
+
+        const monthsHtml = isYearOpen ? `<div class="border-t border-neutral-800 bg-neutral-900/40 divide-y divide-neutral-800">` + months.map(m => {
+          const mKey = `${y}-${m}`;
+          const isMonthOpen = state.openMonthKey === mKey;
+          const mName = MONATE_NAMEN[parseInt(m, 10) - 1] || m;
+          const rows = tree[y][m];
+
+          const tableHtml = isMonthOpen ? `
+            <div class="overflow-x-auto border-t border-neutral-800 bg-black/50">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-neutral-900 text-neutral-400 uppercase tracking-wider border-b border-neutral-800">
+                    <th class="py-2.5 px-3 font-semibold">Datum</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Ausgaben</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Einnahmen</th>
+                    <th class="py-2.5 px-3 font-semibold">Sparte</th>
+                    <th class="py-2.5 px-3 font-semibold">Detail</th>
+                    <th class="py-2.5 px-3 font-semibold">Geschäft</th>
+                    <th class="py-2.5 px-3 font-semibold">Bemerkung</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-neutral-800/80 text-neutral-200">
+                  ${rows.map(r => `
+                    <tr data-jump-id="${escapeHtml(r.id)}" class="book-row hover:bg-neutral-900 cursor-pointer transition">
+                      <td class="py-2.5 px-3 whitespace-nowrap">${formatDisplayDate(r.datum)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap text-right tabular-nums">${formatNum(r.ausgaben)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap text-right tabular-nums">${formatNum(r.einnahmen)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.sparte)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.detail)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.geschaeft)}</td>
+                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.bemerkung)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '';
+
+          return `
+            <div>
+              <button type="button" data-month-key="${mKey}" class="month-toggle-btn w-full px-4 py-3 flex justify-between items-center text-sm font-semibold transition ${isMonthOpen ? 'bg-orange-500/15 text-orange-400' : 'bg-neutral-950 text-neutral-200 hover:bg-neutral-900'}">
+                <span>${isMonthOpen ? '▼' : '▶'} ${mName} ${y}</span>
+                <span class="text-xs bg-neutral-900 border border-neutral-800 text-neutral-300 px-2.5 py-0.5 rounded-full">${rows.length}</span>
+              </button>
+              ${tableHtml}
+            </div>
+          `;
+        }).join('') + `</div>` : '';
+
+        return `
+          <div class="bg-neutral-950 border border-neutral-800 rounded-2xl overflow-hidden shadow-md">
+            <button type="button" data-year-key="${y}" class="year-toggle-btn w-full px-4 py-3.5 flex justify-between items-center text-base font-bold text-white hover:bg-neutral-900 transition">
+              <span>${isYearOpen ? '▼' : '▶'} ${y}</span>
+              <span class="text-xs font-semibold bg-neutral-900 border border-neutral-800 text-orange-400 px-2.5 py-0.5 rounded-full">${yearCount} Buchungen</span>
+            </button>
+            ${monthsHtml}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.year-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const yr = btn.getAttribute('data-year-key');
+          state.openYear = (state.openYear === yr) ? null : yr;
+          if (state.openYear !== yr) state.openMonthKey = null;
+          renderHaushaltsbuch();
+        });
+      });
+
+      container.querySelectorAll('.month-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mk = btn.getAttribute('data-month-key');
+          state.openMonthKey = (state.openMonthKey === mk) ? null : mk;
+          renderHaushaltsbuch();
+        });
+      });
+
+      container.querySelectorAll('.book-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const id = row.getAttribute('data-jump-id');
+          switchTab('edit');
+          selectBookingForEdit(id);
+        });
+      });
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfgFirebaseUrl').value = getBaseUrl();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveSettings() {
+      const url = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
+      if (!url) {
+        showToast('Bitte URL eingeben');
+        return;
+      }
+      localStorage.setItem('budget_firebase_url', url);
+      closeSettingsModal();
+      await syncAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Event-Bindings
+    document.getElementById('tab-new').addEventListener('click', () => switchTab('new'));
+    document.getElementById('tab-edit').addEventListener('click', () => switchTab('edit'));
+    document.getElementById('tab-book').addEventListener('click', () => switchTab('book'));
+    document.getElementById('sync-now-btn').addEventListener('click', syncAll);
+    document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('url-link-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('newForm').addEventListener('submit', handleCreateBooking);
+    document.getElementById('editForm').addEventListener('submit', handleUpdateBooking);
+    document.getElementById('editSearch').addEventListener('input', renderEditList);
+    document.getElementById('delete-booking-btn').addEventListener('click', handleDeleteBooking);
+    document.getElementById('add-detail-btn').addEventListener('click', () => openAddDropdownModal('detail'));
+    document.getElementById('add-geschaeft-btn').addEventListener('click', () => openAddDropdownModal('geschaeft'));
+    document.getElementById('dd-cancel-btn').addEventListener('click', closeDropdownModal);
+    document.getElementById('dd-save-btn').addEventListener('click', saveNewDropdownItem);
+    document.getElementById('ddModalInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); saveNewDropdownItem(); }
+    });
+    document.getElementById('settings-close-x').addEventListener('click', closeSettingsModal);
+    document.getElementById('settings-cancel-btn').addEventListener('click', closeSettingsModal);
+    document.getElementById('settings-save-btn').addEventListener('click', saveSettings);
+
+    renderHaushaltsbuch();
+    if (getBaseUrl()) {
+      syncAll();
+    } else {
+      updateStatusBadge(false, 'Keine Firebase-URL hinterlegt');
+    }
+  </script>
+</body>
+</html>
