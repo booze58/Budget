@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Budget</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; }
+    .status-badge {
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.18);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    nav.top-menu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--primary-dark);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    nav.top-menu button {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.8);
+      padding: 12px 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav.top-menu button.active {
+      color: #fff;
+      border-bottom-color: #5eead4;
+      background: rgba(255,255,255,0.08);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    h2 { font-size: 1.1rem; margin-bottom: 14px; color: var(--text); }
+
+    /* Hochformat: 1 Spalte | Querformat / Tablet: 2 Spalten */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 680px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+      .span-2 { grid-column: span 2; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    .input-with-btn { display: flex; gap: 8px; }
+    .input-with-btn select { flex: 1; }
+    .btn-mini {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Akkordeon Jahr -> Monat */
+    .year-block { margin-bottom: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); overflow: hidden; }
+    .year-header {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .month-list { border-top: 1px solid var(--border); }
+    .month-block { border-bottom: 1px solid var(--border); }
+    .month-block:last-child { border-bottom: none; }
+    .month-header {
+      width: 100%;
+      background: #fff;
+      border: none;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--primary-dark);
+    }
+    .month-header.open { background: var(--primary-light); }
+
+    /* Haushaltsbuch Tabelle (alle 7 sichtbaren Spalten, keine Währung, keine Farbcodierung) */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.clickable:hover { background: #f8fafc; cursor: pointer; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: var(--radius); padding: 20px; width: 100%; max-width: 440px; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.9rem; z-index: 300; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">Budget</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="syncBtn" class="status-badge" onclick="syncAll()">↻ Sync</span>
+        <span class="status-badge" onclick="openSettings()">⚙ Firebase</span>
+      </div>
+    </div>
+    <nav class="top-menu">
+      <button id="tab-new" class="active" onclick="switchTab('new')">Neue Buchung</button>
+      <button id="tab-edit" onclick="switchTab('edit')">Bearbeiten</button>
+      <button id="tab-book" onclick="switchTab('book')">Haushaltsbuch</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- VIEW 1: NEUE BUCHUNG -->
+    <section id="view-new" class="card">
+      <h2>Neue Buchung erfassen</h2>
+      <form id="newForm" class="form-grid" onsubmit="handleCreateBooking(event)">
+        <div class="field">
+          <label for="newDatum">Datum</label>
+          <input type="date" id="newDatum" required />
+        </div>
+        <div class="field">
+          <label for="newSparte">Sparte</label>
+          <select id="newSparte" required onchange="populateDetailSelect('newSparte', 'newDetail')"></select>
+        </div>
+        <div class="field">
+          <label for="newAusgaben">Ausgaben</label>
+          <input type="number" id="newAusgaben" step="0.01" min="0" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="newEinnahmen">Einnahmen</label>
+          <input type="number" id="newEinnahmen" step="0.01" min="0" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="newDetail">Detail</label>
+          <div class="input-with-btn">
+            <select id="newDetail"></select>
+            <button type="button" class="btn-mini" title="Neues Detail hinzufügen" onclick="openAddDropdownModal('detail')">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newGeschaeft">Geschäft</label>
+          <div class="input-with-btn">
+            <select id="newGeschaeft"></select>
+            <button type="button" class="btn-mini" title="Neues Geschäft hinzufügen" onclick="openAddDropdownModal('geschaeft')">+</button>
+          </div>
+        </div>
+        <div class="field span-2">
+          <label for="newBemerkung">Bemerkung</label>
+          <input type="text" id="newBemerkung" placeholder="Optional" />
+        </div>
+        <div class="span-2">
+          <button type="submit" class="btn-primary" id="btnSaveNew">Speichern</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: BEARBEITEN / LÖSCHEN -->
+    <section id="view-edit" class="card hidden">
+      <h2>Datensatz auswählen &amp; bearbeiten</h2>
+      <div class="field" style="margin-bottom:14px;">
+        <label for="editSearch">Buchung suchen / auswählen</label>
+        <input type="text" id="editSearch" placeholder="Nach Datum, Sparte, Detail, Geschäft oder Betrag filtern..." oninput="renderEditList()" />
+      </div>
+      <div id="editSelectList" style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; margin-bottom:16px;"></div>
+
+      <form id="editForm" class="form-grid hidden" onsubmit="handleUpdateBooking(event)">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="editDatum">Datum</label>
+          <input type="date" id="editDatum" required />
+        </div>
+        <div class="field">
+          <label for="editSparte">Sparte</label>
+          <select id="editSparte" required onchange="populateDetailSelect('editSparte', 'editDetail')"></select>
+        </div>
+        <div class="field">
+          <label for="editAusgaben">Ausgaben</label>
+          <input type="number" id="editAusgaben" step="0.01" min="0" />
+        </div>
+        <div class="field">
+          <label for="editEinnahmen">Einnahmen</label>
+          <input type="number" id="editEinnahmen" step="0.01" min="0" />
+        </div>
+        <div class="field">
+          <label for="editDetail">Detail</label>
+          <select id="editDetail"></select>
+        </div>
+        <div class="field">
+          <label for="editGeschaeft">Geschäft</label>
+          <select id="editGeschaeft"></select>
+        </div>
+        <div class="field span-2">
+          <label for="editBemerkung">Bemerkung</label>
+          <input type="text" id="editBemerkung" />
+        </div>
+        <div class="span-2" style="display:flex; gap:10px;">
+          <button type="submit" class="btn-primary" style="flex:2;">Änderungen speichern</button>
+          <button type="button" class="btn-danger" style="flex:1;" onclick="handleDeleteBooking()">Löschen</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 3: HAUSHALTSBUCH -->
+    <section id="view-book" class="hidden">
+      <div id="accordionContainer"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: NEUES DETAIL / GESCHÄFT -->
+  <div id="dropdownModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="ddModalTitle">Neuer Eintrag</h2>
+      <div class="field" style="margin-bottom:14px;">
+        <label id="ddModalLabel" for="ddModalInput">Bezeichnung</label>
+        <input type="text" id="ddModalInput" placeholder="Name eingeben..." />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" onclick="closeDropdownModal()">Abbrechen</button>
+        <button type="button" class="btn-primary" style="width:auto;" onclick="saveNewDropdownItem()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIREBASE URL -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Firebase Verbindung</h2>
+      <div class="field" style="margin-bottom:16px;">
+        <label for="cfgFirebaseUrl">Firebase Realtime Database URL</label>
+        <input type="url" id="cfgFirebaseUrl" placeholder="https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:space-between;">
+        <button type="button" class="btn-secondary" onclick="closeSettings()">Schliessen</button>
+        <button type="button" class="btn-primary" style="width:auto;" onclick="saveSettings()">Verbinden &amp; Laden</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const MONATE_NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    let state = {
+      bookings: JSON.parse(localStorage.getItem('budget_fb_bookings') || '[]'),
+      sparten: JSON.parse(localStorage.getItem('budget_fb_sparten') || '[]'),
+      detailsMap: JSON.parse(localStorage.getItem('budget_fb_details') || '{}'),
+      geschaefte: JSON.parse(localStorage.getItem('budget_fb_geschaefte') || '[]'),
+      openYear: null,
+      openMonthKey: null
+    };
+    let currentDropdownType = null;
+
+    document.getElementById('newDatum').valueAsDate = new Date();
+
+    function getBaseUrl() {
+      return (localStorage.getItem('budget_firebase_url') || '').replace(/\/+$/, '');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function switchTab(tab) {
+      ['new', 'edit', 'book'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active', k === tab);
+        document.getElementById('view-' + k).classList.toggle('hidden', k !== tab);
+      });
+      if (tab === 'edit') renderEditList();
+      if (tab === 'book') renderHaushaltsbuch();
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return d && m && y ? `${d}.${m}.${y}` : iso;
+    }
+
+    function formatNum(val) {
+      if (val === null || val === undefined || val === '') return '';
+      const n = Number(val);
+      if (isNaN(n)) return String(val);
+      return n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // --- FIREBASE REST API SYNC ---
+    async function fbFetch(path, options = {}) {
+      const base = getBaseUrl();
+      if (!base) throw new Error('Bitte zuerst Firebase-URL oben rechts eintragen.');
+      const res = await fetch(`${base}${path}.json`, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+      });
+      if (!res.ok) throw new Error('Firebase Fehler: ' + res.status);
+      return res.json();
+    }
+
+    async function syncAll() {
+      try {
+        document.getElementById('syncBtn').textContent = '↻ Lädt...';
+        const data = await fbFetch('/budget');
+        if (!data) {
+          showToast('Noch keine Daten in Firebase. Bitte Budget.xlsm einmal schliessen.');
+          document.getElementById('syncBtn').textContent = '↻ Sync';
+          return;
+        }
+
+        const rawBookings = data.bookings || {};
+        const bookings = Object.keys(rawBookings).map(key => {
+          const b = rawBookings[key];
+          return {
+            id: key,
+            datum: b.datum || '',
+            ausgaben: b.ausgaben === null || b.ausgaben === undefined || b.ausgaben === '' ? '' : Number(b.ausgaben),
+            einnahmen: b.einnahmen === null || b.einnahmen === undefined || b.einnahmen === '' ? '' : Number(b.einnahmen),
+            sparte: b.sparte || '',
+            detail: b.detail || '',
+            geschaeft: b.geschaeft || '',
+            bemerkung: b.bemerkung || ''
+          };
+        }).filter(b => b.datum);
+
+        state.bookings = bookings;
+        state.sparten = (data.sparten || []).filter(Boolean);
+        state.detailsMap = data.detailsMap || {};
+        state.geschaefte = [...new Set((data.geschaefte || []).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'de'));
+
+        localStorage.setItem('budget_fb_bookings', JSON.stringify(state.bookings));
+        localStorage.setItem('budget_fb_sparten', JSON.stringify(state.sparten));
+        localStorage.setItem('budget_fb_details', JSON.stringify(state.detailsMap));
+        localStorage.setItem('budget_fb_geschaefte', JSON.stringify(state.geschaefte));
+
+        refreshDropdowns();
+        renderHaushaltsbuch();
+        renderEditList();
+        document.getElementById('syncBtn').textContent = '✓ Sync';
+        showToast('Synchronisiert');
+      } catch (err) {
+        document.getElementById('syncBtn').textContent = '⚠ Sync';
+        showToast(err.message);
+      }
+    }
+
+    // --- DROPDOWNS ---
+    function refreshDropdowns() {
+      ['newSparte', 'editSparte'].forEach(id => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">-- Sparte wählen --</option>' +
+          state.sparten.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        if (cur) sel.value = cur;
+      });
+      populateDetailSelect('newSparte', 'newDetail');
+      populateDetailSelect('editSparte', 'editDetail');
+
+      ['newGeschaeft', 'editGeschaeft'].forEach(id => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">-- Kein Geschäft --</option>' +
+          state.geschaefte.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        if (cur) sel.value = cur;
+      });
+    }
+
+    function populateDetailSelect(sparteId, detailId) {
+      const sparte = document.getElementById(sparteId).value;
+      const sel = document.getElementById(detailId);
+      const cur = sel.value;
+      const list = (state.detailsMap[sparte] || []).slice().sort((a,b) => a.localeCompare(b, 'de'));
+      sel.innerHTML = '<option value="">-- Detail wählen --</option>' +
+        list.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      if (cur && list.includes(cur)) sel.value = cur;
+    }
+
+    function openAddDropdownModal(type) {
+      currentDropdownType = type;
+      const sparte = document.getElementById('newSparte').value;
+      if (type === 'detail' && !sparte) {
+        showToast('Bitte zuerst eine Sparte auswählen');
+        return;
+      }
+      document.getElementById('ddModalTitle').textContent =
+        type === 'detail' ? `Neues Detail zu «${sparte}»` : 'Neues Geschäft hinzufügen';
+      document.getElementById('ddModalInput').value = '';
+      document.getElementById('dropdownModal').classList.add('open');
+      document.getElementById('ddModalInput').focus();
+    }
+
+    function closeDropdownModal() {
+      document.getElementById('dropdownModal').classList.remove('open');
+    }
+
+    async function saveNewDropdownItem() {
+      const val = document.getElementById('ddModalInput').value.trim();
+      if (!val) return;
+      try {
+        if (currentDropdownType === 'geschaeft') {
+          if (!state.geschaefte.includes(val)) {
+            state.geschaefte.push(val);
+            state.geschaefte.sort((a,b) => a.localeCompare(b, 'de'));
+            await fbFetch('/budget/geschaefte', {
+              method: 'PUT',
+              body: JSON.stringify(state.geschaefte)
+            });
+            localStorage.setItem('budget_fb_geschaefte', JSON.stringify(state.geschaefte));
+          }
+          refreshDropdowns();
+          document.getElementById('newGeschaeft').value = val;
+        } else if (currentDropdownType === 'detail') {
+          const sparte = document.getElementById('newSparte').value;
+          if (!state.detailsMap[sparte]) state.detailsMap[sparte] = [];
+          if (!state.detailsMap[sparte].includes(val)) {
+            state.detailsMap[sparte].push(val);
+            await fbFetch(`/budget/detailsMap/${encodeURIComponent(sparte)}`, {
+              method: 'PUT',
+              body: JSON.stringify(state.detailsMap[sparte])
+            });
+            localStorage.setItem('budget_fb_details', JSON.stringify(state.detailsMap));
+          }
+          populateDetailSelect('newSparte', 'newDetail');
+          document.getElementById('newDetail').value = val;
+        }
+        closeDropdownModal();
+        showToast('Eintrag gespeichert (wird in Excel übernommen)');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // --- NEUE BUCHUNG ---
+    async function handleCreateBooking(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveNew');
+      btn.disabled = true;
+      try {
+        const id = 'HB-' + Date.now();
+        const booking = {
+          id,
+          datum: document.getElementById('newDatum').value,
+          ausgaben: document.getElementById('newAusgaben').value !== '' ? Number(document.getElementById('newAusgaben').value) : null,
+          einnahmen: document.getElementById('newEinnahmen').value !== '' ? Number(document.getElementById('newEinnahmen').value) : null,
+          sparte: document.getElementById('newSparte').value,
+          detail: document.getElementById('newDetail').value || '',
+          geschaeft: document.getElementById('newGeschaeft').value || '',
+          bemerkung: document.getElementById('newBemerkung').value.trim() || ''
+        };
+
+        await fbFetch(`/budget/bookings/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(booking)
+        });
+
+        document.getElementById('newAusgaben').value = '';
+        document.getElementById('newEinnahmen').value = '';
+        document.getElementById('newBemerkung').value = '';
+        showToast('Buchung gespeichert');
+        await syncAll();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- BEARBEITEN / LÖSCHEN ---
+    function renderEditList() {
+      const q = document.getElementById('editSearch').value.toLowerCase().trim();
+      const sorted = [...state.bookings].sort((a,b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
+      const filtered = q ? sorted.filter(b =>
+        [b.datum, formatDisplayDate(b.datum), b.sparte, b.detail, b.geschaeft, b.bemerkung, b.ausgaben, b.einnahmen]
+          .join(' ').toLowerCase().includes(q)
+      ) : sorted.slice(0, 40);
+
+      const container = document.getElementById('editSelectList');
+      if (filtered.length === 0) {
+        container.innerHTML = '<div style="padding:14px; color:var(--muted);">Keine Buchungen gefunden.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map(b => {
+        const betrag = b.ausgaben !== '' ? formatNum(b.ausgaben) : formatNum(b.einnahmen);
+        return `
+          <div onclick="selectBookingForEdit('${escapeHtml(b.id)}')" style="padding:10px 12px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; gap:10px;">
+            <div>
+              <strong>${formatDisplayDate(b.datum)}</strong> · ${escapeHtml(b.detail || b.sparte)}
+              <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml([b.sparte, b.geschaeft, b.bemerkung].filter(Boolean).join(' | '))}</div>
+            </div>
+            <div style="font-weight:600; white-space:nowrap;">${betrag}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectBookingForEdit(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('editId').value = b.id;
+      document.getElementById('editDatum').value = b.datum;
+      document.getElementById('editSparte').value = b.sparte;
+      populateDetailSelect('editSparte', 'editDetail');
+      document.getElementById('editDetail').value = b.detail;
+      document.getElementById('editAusgaben').value = b.ausgaben;
+      document.getElementById('editEinnahmen').value = b.einnahmen;
+      document.getElementById('editGeschaeft').value = b.geschaeft;
+      document.getElementById('editBemerkung').value = b.bemerkung;
+      document.getElementById('editForm').classList.remove('hidden');
+      document.getElementById('editForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function handleUpdateBooking(e) {
+      e.preventDefault();
+      try {
+        const id = document.getElementById('editId').value;
+        const booking = {
+          id,
+          datum: document.getElementById('editDatum').value,
+          ausgaben: document.getElementById('editAusgaben').value !== '' ? Number(document.getElementById('editAusgaben').value) : null,
+          einnahmen: document.getElementById('editEinnahmen').value !== '' ? Number(document.getElementById('editEinnahmen').value) : null,
+          sparte: document.getElementById('editSparte').value,
+          detail: document.getElementById('editDetail').value || '',
+          geschaeft: document.getElementById('editGeschaeft').value || '',
+          bemerkung: document.getElementById('editBemerkung').value.trim() || ''
+        };
+        await fbFetch(`/budget/bookings/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(booking)
+        });
+        document.getElementById('editForm').classList.add('hidden');
+        showToast('Änderungen gespeichert');
+        await syncAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handleDeleteBooking() {
+      if (!confirm('Diesen Datensatz wirklich löschen?')) return;
+      try {
+        const id = document.getElementById('editId').value;
+        await fbFetch(`/budget/bookings/${id}`, { method: 'DELETE' });
+        document.getElementById('editForm').classList.add('hidden');
+        showToast('Datensatz gelöscht');
+        await syncAll();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // --- HAUSHALTSBUCH ---
+    function toggleYear(year) {
+      state.openYear = (state.openYear === year) ? null : year;
+      if (state.openYear !== year) state.openMonthKey = null;
+      renderHaushaltsbuch();
+    }
+
+    function toggleMonth(monthKey) {
+      state.openMonthKey = (state.openMonthKey === monthKey) ? null : monthKey;
+      renderHaushaltsbuch();
+    }
+
+    function renderHaushaltsbuch() {
+      const container = document.getElementById('accordionContainer');
+      if (!state.bookings.length) {
+        container.innerHTML = '<div class="card">Keine Buchungen vorhanden. Bitte oben rechts auf «Firebase» tippen und URL eintragen.</div>';
+        return;
+      }
+
+      const sorted = [...state.bookings].sort((a,b) => b.datum.localeCompare(a.datum) || b.id.localeCompare(a.id));
+      const tree = {};
+      sorted.forEach(b => {
+        const [y, m] = b.datum.split('-');
+        if (!y || !m) return;
+        if (!tree[y]) tree[y] = {};
+        if (!tree[y][m]) tree[y][m] = [];
+        tree[y][m].push(b);
+      });
+
+      const years = Object.keys(tree).sort((a,b) => b.localeCompare(a));
+      container.innerHTML = years.map(y => {
+        const isYearOpen = state.openYear === y;
+        const months = Object.keys(tree[y]).sort((a,b) => b.localeCompare(a));
+        const yearCount = months.reduce((acc, m) => acc + tree[y][m].length, 0);
+
+        const monthsHtml = isYearOpen ? `<div class="month-list">` + months.map(m => {
+          const mKey = `${y}-${m}`;
+          const isMonthOpen = state.openMonthKey === mKey;
+          const mName = MONATE_NAMEN[parseInt(m, 10) - 1] || m;
+          const rows = tree[y][m];
+
+          const tableHtml = isMonthOpen ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Datum</th>
+                    <th class="num">Ausgaben</th>
+                    <th class="num">Einnahmen</th>
+                    <th>Sparte</th>
+                    <th>Detail</th>
+                    <th>Geschäft</th>
+                    <th>Bemerkung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => `
+                    <tr class="clickable" onclick="jumpToEdit('${escapeHtml(r.id)}')">
+                      <td>${formatDisplayDate(r.datum)}</td>
+                      <td class="num">${formatNum(r.ausgaben)}</td>
+                      <td class="num">${formatNum(r.einnahmen)}</td>
+                      <td>${escapeHtml(r.sparte)}</td>
+                      <td>${escapeHtml(r.detail)}</td>
+                      <td>${escapeHtml(r.geschaeft)}</td>
+                      <td>${escapeHtml(r.bemerkung)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '';
+
+          return `
+            <div class="month-block">
+              <button type="button" class="month-header ${isMonthOpen ? 'open' : ''}" onclick="toggleMonth('${mKey}')">
+                <span>${isMonthOpen ? '▼' : '▶'} ${mName} ${y}</span>
+                <span>${rows.length} Einträge</span>
+              </button>
+              ${tableHtml}
+            </div>
+          `;
+        }).join('') + `</div>` : '';
+
+        return `
+          <div class="year-block">
+            <button type="button" class="year-header" onclick="toggleYear('${y}')">
+              <span>${isYearOpen ? '▼' : '▶'} ${y}</span>
+              <span style="font-size:0.85rem; color:var(--muted);">${yearCount} Buchungen</span>
+            </button>
+            ${monthsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToEdit(id) {
+      switchTab('edit');
+      selectBookingForEdit(id);
+    }
+
+    function openSettings() {
+      document.getElementById('cfgFirebaseUrl').value = getBaseUrl();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+    async function saveSettings() {
+      const url = document.getElementById('cfgFirebaseUrl').value.trim().replace(/\/+$/, '');
+      if (!url) { showToast('Bitte URL eingeben'); return; }
+      localStorage.setItem('budget_firebase_url', url);
+      closeSettings();
+      await syncAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    refreshDropdowns();
+    renderHaushaltsbuch();
+    if (getBaseUrl()) syncAll();
+  </script>
+</body>
+</html>
