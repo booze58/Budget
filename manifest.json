@@ -1,17 +1,16 @@
 {
   "name": "Budget",
   "short_name": "Budget",
-  "description": "Haushaltsbuch mit Firebase- und Excel-Sync",
   "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f1f5f9",
-  "theme_color": "#0f766e",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f766e'/><text x='50' y='67' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>B</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23000000'/%3E%3Crect x='44' y='44' width='424' height='424' rx='96' fill='%23141414' stroke='%23f97316' stroke-width='12'/%3E%3Crect x='136' y='166' width='240' height='180' rx='30' fill='none' stroke='%23f97316' stroke-width='22'/%3E%3Cline x1='136' y1='222' x2='376' y2='222' stroke='%23f97316' stroke-width='22'/%3E%3Ccircle cx='322' cy='284' r='18' fill='%23fb923c'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
