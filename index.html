@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Budget" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Budget" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
   <title>Budget</title>
   <link rel="manifest" href="manifest.json" />
 
@@ -71,21 +75,28 @@
 
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-  <div class="flex-1 flex flex-col max-w-lg w-full mx-auto pb-12 bg-black relative z-10">
-    <header class="bg-neutral-950 text-white pt-8 pb-5 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 relative z-20">
-      <div class="flex items-center justify-between">
+  <!-- Im Hochformat max-w-lg, im Querformat & auf Tablets/Desktops breiter (max-w-5xl) -->
+  <div class="flex-1 flex flex-col max-w-lg landscape:max-w-5xl md:max-w-5xl w-full mx-auto pb-12 bg-black relative z-10 transition-all">
+    <header class="bg-neutral-950 text-white pt-6 pb-5 px-5 rounded-b-3xl shadow-lg border-b border-neutral-800 relative z-20">
+      <div class="flex items-center justify-between gap-4">
         <div>
           <p class="text-orange-400 text-xs font-semibold uppercase tracking-wider mb-0.5">Finanzen &amp; Firebase Sync</p>
           <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2.5 text-white">
-            <span class="w-7 h-7 rounded-lg bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 text-sm font-bold">B</span>
+            <span class="w-8 h-8 rounded-xl bg-neutral-900 border border-orange-500/40 flex items-center justify-center text-orange-500 shadow-inner">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+              </svg>
+            </span>
             Budget
           </h1>
         </div>
+
         <div class="flex items-center gap-2">
-          <button type="button" id="sync-now-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Synchronisieren">
+          <button type="button" id="sync-now-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400 flex items-center gap-1.5" title="Synchronisieren">
             <svg id="sync-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
+            <span class="text-xs font-semibold hidden landscape:inline md:inline">Sync</span>
           </button>
           <button type="button" id="open-settings-btn" class="p-2.5 bg-neutral-900 hover:bg-neutral-800 rounded-xl transition border border-neutral-800 text-orange-400" title="Firebase Einstellungen">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,25 +107,28 @@
         </div>
       </div>
 
-      <div class="mt-3 flex items-center justify-between text-[11px] bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-xl text-neutral-300">
-        <span class="flex items-center gap-1.5 truncate">
-          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-          <span id="cloud-status-text" class="truncate">Bereit</span>
-        </span>
-        <button type="button" id="url-link-btn" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Firebase URL</button>
-      </div>
+      <!-- Im Querformat Statusleiste und Tabs nebeneinander für kompakte Höhe -->
+      <div class="mt-3 flex flex-col landscape:flex-row md:flex-row landscape:items-center md:items-center gap-2.5">
+        <div class="flex items-center justify-between text-[11px] bg-neutral-900 border border-neutral-800 px-3 py-2 rounded-xl text-neutral-300 landscape:flex-1 md:flex-1">
+          <span class="flex items-center gap-1.5 truncate">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+            <span id="cloud-status-text" class="truncate">Bereit</span>
+          </span>
+          <button type="button" id="url-link-btn" class="underline font-semibold text-orange-400 hover:text-orange-300 shrink-0 ml-2">Firebase URL</button>
+        </div>
 
-      <nav class="mt-4 grid grid-cols-3 gap-1.5 bg-neutral-900 p-1 rounded-2xl border border-neutral-800">
-        <button type="button" id="tab-new" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
-          Neue Buchung
-        </button>
-        <button type="button" id="tab-edit" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
-          Bearbeiten
-        </button>
-        <button type="button" id="tab-book" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
-          Haushaltsbuch
-        </button>
-      </nav>
+        <nav class="grid grid-cols-3 gap-1.5 bg-neutral-900 p-1 rounded-2xl border border-neutral-800 landscape:w-96 md:w-96 shrink-0">
+          <button type="button" id="tab-new" class="py-2 px-2 rounded-xl text-xs font-semibold bg-orange-500 text-white shadow-sm transition">
+            Neue Buchung
+          </button>
+          <button type="button" id="tab-edit" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+            Bearbeiten
+          </button>
+          <button type="button" id="tab-book" class="py-2 px-2 rounded-xl text-xs font-semibold text-neutral-400 hover:text-white transition">
+            Haushaltsbuch
+          </button>
+        </nav>
+      </div>
     </header>
 
     <main class="px-4 mt-5 space-y-5 relative z-10">
@@ -122,7 +136,7 @@
       <section id="view-new" class="bg-neutral-950 border border-neutral-800 rounded-2xl p-5 shadow-lg">
         <h2 class="text-base font-bold text-white mb-4">Neue Buchung erfassen</h2>
         <form id="newForm" autocomplete="off" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 landscape:grid-cols-4 md:grid-cols-4 gap-4">
             <div>
               <label for="newDatum" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datum</label>
               <input type="date" id="newDatum" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
@@ -134,9 +148,7 @@
               <div id="newSparteDrop" class="combo-dropdown"></div>
               <div id="newSparteHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="newAusgaben" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Ausgaben</label>
               <input type="number" id="newAusgaben" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
@@ -148,7 +160,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 landscape:grid-cols-3 md:grid-cols-3 gap-4">
             <div class="relative">
               <label for="newDetailInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Detail</label>
               <div class="flex gap-2">
@@ -176,11 +188,11 @@
               </div>
               <div id="newGeschaeftHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
-          </div>
 
-          <div>
-            <label for="newBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
-            <input type="text" id="newBemerkung" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+            <div>
+              <label for="newBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
+              <input type="text" id="newBemerkung" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white placeholder-neutral-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm" />
+            </div>
           </div>
 
           <button type="submit" id="btnSaveNew" class="w-full bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white font-semibold py-3.5 px-5 rounded-2xl shadow-lg shadow-orange-500/15 border border-orange-400/30 text-sm transition">
@@ -203,7 +215,7 @@
         <form id="editForm" autocomplete="off" class="hidden pt-3 border-t border-neutral-800 space-y-4">
           <input type="hidden" id="editId" />
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 landscape:grid-cols-4 md:grid-cols-4 gap-4">
             <div>
               <label for="editDatum" class="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1.5">Datum</label>
               <input type="date" id="editDatum" required class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
@@ -215,9 +227,7 @@
               <div id="editSparteDrop" class="combo-dropdown"></div>
               <div id="editSparteHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="editAusgaben" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Ausgaben</label>
               <input type="number" id="editAusgaben" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
@@ -229,7 +239,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 landscape:grid-cols-3 md:grid-cols-3 gap-4">
             <div class="relative">
               <label for="editDetailInput" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Detail</label>
               <input type="text" id="editDetailInput" placeholder="Tippen zum Suchen..." class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
@@ -243,11 +253,11 @@
               <div id="editGeschaeftDrop" class="combo-dropdown"></div>
               <div id="editGeschaeftHint" class="text-[11px] text-orange-400 font-medium mt-1 min-h-[15px] cursor-pointer"></div>
             </div>
-          </div>
 
-          <div>
-            <label for="editBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
-            <input type="text" id="editBemerkung" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+            <div>
+              <label for="editBemerkung" class="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">Bemerkung</label>
+              <input type="text" id="editBemerkung" class="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white focus:border-orange-500 outline-none text-sm" />
+            </div>
           </div>
 
           <div class="flex gap-3 pt-1">
@@ -309,6 +319,62 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
+    // --- DYNAMISCHES APP-ICON IM SCHWARZ-ORANGE-DESIGN ERZEUGEN ---
+    function generateAppIcons() {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Reiner schwarzer Hintergrund
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, size, size);
+
+        // Abgerundete Karte (neutral-900) mit orangem Rand
+        const pad = 44;
+        const r = 96;
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+        ctx.fillStyle = '#141414';
+        ctx.fill();
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#f97316';
+        ctx.stroke();
+
+        // Portemonnaie / Karten-Symbol in Orange
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const wx = 136, wy = 166, ww = 240, wh = 180;
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, ww, wh, 30);
+        ctx.stroke();
+
+        // Kartenstreifen oben
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + 56);
+        ctx.lineTo(wx + ww, wy + 56);
+        ctx.stroke();
+
+        // Münz-/Karten-Akzent rechts unten
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(wx + ww - 54, wy + 118, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const appleIcon = document.getElementById('apple-touch-icon');
+        const favIcon = document.getElementById('app-favicon');
+        if (appleIcon) appleIcon.href = dataUrl;
+        if (favIcon) favIcon.href = dataUrl;
+      } catch (e) {}
+    }
+    generateAppIcons();
 
     const MONATE_NAMEN = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     let state = {
@@ -787,29 +853,29 @@
           const rows = tree[y][m];
 
           const tableHtml = isMonthOpen ? `
-            <div class="overflow-x-auto border-t border-neutral-800 bg-black/50">
-              <table class="w-full text-left border-collapse text-xs">
+            <div class="overflow-x-auto landscape:overflow-x-visible md:overflow-x-visible border-t border-neutral-800 bg-black/50">
+              <table class="w-full text-left border-collapse text-xs landscape:text-[11px] md:text-xs">
                 <thead>
                   <tr class="bg-neutral-900 text-neutral-400 uppercase tracking-wider border-b border-neutral-800">
-                    <th class="py-2.5 px-3 font-semibold">Datum</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Ausgaben</th>
-                    <th class="py-2.5 px-3 font-semibold text-right">Einnahmen</th>
-                    <th class="py-2.5 px-3 font-semibold">Sparte</th>
-                    <th class="py-2.5 px-3 font-semibold">Detail</th>
-                    <th class="py-2.5 px-3 font-semibold">Geschäft</th>
-                    <th class="py-2.5 px-3 font-semibold">Bemerkung</th>
+                    <th class="py-2.5 px-2.5 font-semibold whitespace-nowrap">Datum</th>
+                    <th class="py-2.5 px-2.5 font-semibold text-right whitespace-nowrap">Ausgaben</th>
+                    <th class="py-2.5 px-2.5 font-semibold text-right whitespace-nowrap">Einnahmen</th>
+                    <th class="py-2.5 px-2.5 font-semibold">Sparte</th>
+                    <th class="py-2.5 px-2.5 font-semibold">Detail</th>
+                    <th class="py-2.5 px-2.5 font-semibold">Geschäft</th>
+                    <th class="py-2.5 px-2.5 font-semibold">Bemerkung</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-800/80 text-neutral-200">
                   ${rows.map(r => `
                     <tr data-jump-id="${escapeHtml(r.id)}" class="book-row hover:bg-neutral-900 cursor-pointer transition">
-                      <td class="py-2.5 px-3 whitespace-nowrap">${formatDisplayDate(r.datum)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap text-right tabular-nums">${formatNum(r.ausgaben)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap text-right tabular-nums">${formatNum(r.einnahmen)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.sparte)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.detail)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.geschaeft)}</td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.bemerkung)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap">${formatDisplayDate(r.datum)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap text-right tabular-nums">${formatNum(r.ausgaben)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap text-right tabular-nums">${formatNum(r.einnahmen)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap landscape:whitespace-normal md:whitespace-normal">${escapeHtml(r.sparte)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap landscape:whitespace-normal md:whitespace-normal">${escapeHtml(r.detail)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap landscape:whitespace-normal md:whitespace-normal">${escapeHtml(r.geschaeft)}</td>
+                      <td class="py-2 px-2.5 whitespace-nowrap landscape:whitespace-normal md:whitespace-normal break-words">${escapeHtml(r.bemerkung)}</td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -889,7 +955,6 @@
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // Event-Bindings
     document.getElementById('tab-new').addEventListener('click', () => switchTab('new'));
     document.getElementById('tab-edit').addEventListener('click', () => switchTab('edit'));
     document.getElementById('tab-book').addEventListener('click', () => switchTab('book'));
